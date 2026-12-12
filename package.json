@@ -7,6 +7,7 @@
     "start": "astro dev",
     "check": "astro check",
     "build": "node scripts/encrypt-posts.js && astro build && pagefind --site dist",
+    "build:mobile": "node scripts/encrypt-posts.js && astro build",
     "preview": "astro preview",
     "astro": "astro",
     "type-check": "tsc --noEmit --isolatedDeclarations",

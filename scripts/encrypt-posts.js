@@ -11,7 +11,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { webcrypto } from 'node:crypto';
+import { createHash, webcrypto } from 'node:crypto';
 import MarkdownIt from 'markdown-it';
 import taskLists from 'markdown-it-task-lists';
 import getReadingTime from 'reading-time';
@@ -136,6 +136,25 @@ async function main() {
       continue;
     }
 
+    // 正文 + 密码的指纹：AES-GCM 的 salt/iv 是随机的，同一份明文每次加密结果都不同，
+    // 若无条件重写密文，每跑一次构建就会让所有加密文章在 git 里「变脏」。
+    // 因此把指纹写进产物首行的注释标记，指纹没变就原样复用旧密文。
+    const srcHash = createHash('sha256')
+      .update(password)
+      .update('\u0000')
+      .update(body)
+      .digest('hex')
+      .slice(0, 16);
+    const outPath = path.join(OUT_DIR, file);
+    if (fs.existsSync(outPath)) {
+      const prev = fs.readFileSync(outPath, 'utf-8');
+      const m = prev.match(/^<!-- ENCRYPTED:([0-9a-f]{16}) -->$/m);
+      if (m && m[1] === srcHash) {
+        console.log(`🔁 未变更，复用旧密文: posts/${file}`);
+        continue;
+      }
+    }
+
     // ★ 渲染 markdown → HTML，再加密 HTML ★
     const html = md.render(body);
     const encryptedBase64 = await encryptText(html, password);
@@ -149,8 +168,8 @@ async function main() {
     let outputFrontmatter = stripPassword(ensureEncryptedFlag(frontmatter));
     outputFrontmatter = setStat(outputFrontmatter, 'words', words);
     outputFrontmatter = setStat(outputFrontmatter, 'minutes', minutes);
-    const output = `---\n${outputFrontmatter}\n---\n\n<!-- ENCRYPTED -->\n${encryptedBase64}\n`;
-    fs.writeFileSync(path.join(OUT_DIR, file), output, 'utf-8');
+    const output = `---\n${outputFrontmatter}\n---\n\n<!-- ENCRYPTED:${srcHash} -->\n${encryptedBase64}\n`;
+    fs.writeFileSync(outPath, output, 'utf-8');
     console.log(`🔒 已加密: private-src/${file} → posts/${file}`);
   }
 
@@ -159,7 +178,7 @@ async function main() {
   for (const f of fs.readdirSync(OUT_DIR).filter((x) => x.endsWith('.md'))) {
     if (owned.has(f)) continue;
     const p = path.join(OUT_DIR, f);
-    if (!fs.readFileSync(p, 'utf-8').includes('<!-- ENCRYPTED -->')) continue;
+    if (!fs.readFileSync(p, 'utf-8').includes('<!-- ENCRYPTED')) continue;
     fs.unlinkSync(p);
     console.log(`源文件已移除，删除旧密文: posts/${f}`);
   }
