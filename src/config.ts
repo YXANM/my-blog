@@ -89,8 +89,9 @@ export const licenseConfig: LicenseConfig = {
 };
 
 export const musicPlayerConfig: MusicPlayerConfig = {
+	enable: true, // 是否在侧栏显示播放器
 	id: "18528691361", // 网易云歌单 ID
-	auto: false, // 进入页面是否自动播放（浏览器通常阻止自动播放，保持 false 即可）
+	auto: false, // 进入页面是否自动播放（浏览器通常阻止）
 };
 
 export const expressiveCodeConfig: ExpressiveCodeConfig = {

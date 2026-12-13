@@ -6,7 +6,7 @@ import { pluginLineNumbers } from "@expressive-code/plugin-line-numbers";
 import swup from "@swup/astro";
 import expressiveCode from "astro-expressive-code";
 import icon from "astro-icon";
-import { defineConfig } from "astro/config";
+import { defineConfig, passthroughImageService } from "astro/config";
 import rehypeAutolinkHeadings from "rehype-autolink-headings";
 import rehypeComponents from "rehype-components"; /* Render the custom directive content */
 import rehypeKatex from "rehype-katex";
@@ -24,11 +24,17 @@ import { remarkExcerpt } from "./src/plugins/remark-excerpt.js";
 import { remarkReadingTime } from "./src/plugins/remark-reading-time.mjs";
 import { pluginCustomCopyButton } from "./src/plugins/expressive-code/custom-copy-button.js";
 
+// BlogDeck 手机端构建：Termux 上没有可用的 sharp 原生二进制，
+// 设置 BLOGDECK_PASSTHROUGH_IMAGES=1 时图片原样输出，不做优化（线上由 CI 重新构建）。
+const passthroughImages = process.env.BLOGDECK_PASSTHROUGH_IMAGES === "1";
+
 // https://astro.build/config
 export default defineConfig({
 	site: "https://yxanm.apay.eu.cc",
 	base: "/",
 	trailingSlash: "always",
+	// 仅在手机端构建时覆盖 image.service，桌面端与线上行为完全不变
+	...(passthroughImages ? { image: { service: passthroughImageService() } } : {}),
 	integrations: [
 		tailwind({
 			nesting: true,

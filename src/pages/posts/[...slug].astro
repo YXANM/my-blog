@@ -30,8 +30,8 @@ const { remarkPluginFrontmatter } = await entry.render();
 
 const encrypted = entry.data.encrypted;
 // body 需先经过 encrypt-posts.js 加密才会有密文；dev 模式没加密时回退为明文
-const isBodyEncrypted = encrypted && entry.body.includes("<!-- ENCRYPTED -->");
-const ciphertext = isBodyEncrypted ? entry.body.replace(/^<!-- ENCRYPTED -->\s*/, "") : "";
+const isBodyEncrypted = encrypted && /^<!-- ENCRYPTED(:[0-9a-f]{16})? -->/.test(entry.body.trimStart());
+const ciphertext = isBodyEncrypted ? entry.body.trimStart().replace(/^<!-- ENCRYPTED(:[0-9a-f]{16})? -->\s*/, "") : "";
 
 // 加密文章的字数/时长由 encrypt-posts.js 按明文算出并写进 frontmatter
 const words = entry.data.words ?? remarkPluginFrontmatter.words;

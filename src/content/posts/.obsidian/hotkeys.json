@@ -1,0 +1,9 @@
+{
+  "app:open-help": [],
+  "insert-template": [
+    {
+      "modifiers": [],
+      "key": "F1"
+    }
+  ]
+}

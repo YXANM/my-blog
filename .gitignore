@@ -32,3 +32,10 @@ yarn.lock
 # ide
 .idea
 *.iml
+
+# 本地开发辅助脚本与状态（仅自用，不上传）
+scripts/dev-*.ps1
+scripts/dev-*.cmd
+.dev.pid
+.dev.log
+.dev-launch.cmd

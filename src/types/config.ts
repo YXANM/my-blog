@@ -82,6 +82,7 @@ export type ProfileConfig = {
 };
 
 export type MusicPlayerConfig = {
+	enable?: boolean; // 是否显示播放器（默认 true）
 	id: string; // 网易云歌单 ID
 	auto?: boolean; // 是否自动播放（默认 false）
 };
